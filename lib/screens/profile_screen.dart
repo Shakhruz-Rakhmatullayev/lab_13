@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../bloc/diary/diary_cubit.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/glass.dart';
 import '../widgets/sheet.dart';
+import 'photo_diary_screen.dart';
 import 'vault_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -127,6 +130,16 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const VaultScreen(),
+                    ),
+                  ),
+                ),
+                _SettingTile(
+                  icon: Icons.photo_camera_outlined,
+                  title: 'Geotagged Photo Diary',
+                  trailingText: '${context.watch<DiaryCubit>().state.length}',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PhotoDiaryScreen(),
                     ),
                   ),
                 ),

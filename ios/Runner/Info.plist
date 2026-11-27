@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Habitflow uses the camera to take photos for your Geotagged Photo Diary.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Habitflow lets you choose a picture from your library for your Photo Diary.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Habitflow tags each diary photo with the place where you took it.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
