@@ -508,6 +508,8 @@ class GlassTextField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.autofocus = false,
+    this.obscureText = false,
+    this.prefixIcon,
   });
 
   final TextEditingController controller;
@@ -516,6 +518,8 @@ class GlassTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
+  final bool obscureText;
+  final IconData? prefixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -529,10 +533,14 @@ class GlassTextField extends StatelessWidget {
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         autofocus: autofocus,
+        obscureText: obscureText,
         style: const TextStyle(color: Colors.white, fontSize: 15),
         decoration: InputDecoration(
           border: InputBorder.none,
           hintText: hint,
+          prefixIcon: prefixIcon == null
+              ? null
+              : Icon(prefixIcon, color: Colors.white.withValues(alpha: 0.8)),
           hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6)),
         ),
       ),

@@ -52,8 +52,11 @@ ProductService okService() => ProductService(
   client: MockClient((_) async => http.Response(jsonEncode(fixture), 200)),
 );
 
-Widget app({ProductService? service}) =>
-    HabitflowApp(state: AppState(), productService: service ?? okService());
+Widget app({ProductService? service}) => HabitflowApp(
+  state: AppState(),
+  productService: service ?? okService(),
+  requireLogin: false,
+);
 
 Future<void> openCatalog(WidgetTester tester) async {
   await tester.tap(find.byIcon(Icons.storefront_outlined));
@@ -164,7 +167,7 @@ void main() {
 
   testWidgets('toggling a habit updates the done count', (tester) async {
     final state = AppState();
-    await tester.pumpWidget(HabitflowApp(state: state));
+    await tester.pumpWidget(HabitflowApp(state: state, requireLogin: false));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.assignment_outlined));
@@ -437,7 +440,11 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final state = AppState(prefs: prefs);
       await tester.pumpWidget(
-        HabitflowApp(state: state, productService: okService()),
+        HabitflowApp(
+          state: state,
+          productService: okService(),
+          requireLogin: false,
+        ),
       );
       await tester.tap(find.byIcon(Icons.person_outline_rounded).first);
       await tester.pumpAndSettle();

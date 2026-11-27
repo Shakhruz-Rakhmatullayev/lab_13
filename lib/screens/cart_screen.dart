@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../state/cart_provider.dart';
+import '../bloc/cart/cart_bloc.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/glass.dart';
@@ -10,10 +10,10 @@ import '../widgets/product_image.dart';
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
-  void _order(BuildContext context, CartProvider cart) {
+  void _order(BuildContext context, CartState cart) {
     final message =
-        'Order placed: ${cart.count} items for ${formatPrice(cart.total)}';
-    cart.clear();
+        'Order placed: ${cart.count} items for ${formatPrice(cart.totalPrice)}';
+    context.read<CartBloc>().add(const ClearCartEvent());
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -31,8 +31,13 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cart = context.watch<CartProvider>();
+    // Rebuilds the whole cart view on every new CartState.
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, cart) => _build(context, cart),
+    );
+  }
 
+  Widget _build(BuildContext context, CartState cart) {
     return Scaffold(
       backgroundColor: Palette.of(context).bgBottom,
       body: Stack(
@@ -55,7 +60,11 @@ class CartScreen extends StatelessWidget {
                   child: SectionHeader(
                     title: 'Selected items',
                     action: cart.isEmpty ? null : 'Clear All',
-                    onAction: cart.isEmpty ? null : cart.clear,
+                    onAction: cart.isEmpty
+                        ? null
+                        : () => context.read<CartBloc>().add(
+                            const ClearCartEvent(),
+                          ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -92,7 +101,7 @@ class CartScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                formatPrice(cart.total),
+                                formatPrice(cart.totalPrice),
                                 style: const TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w700,
@@ -131,13 +140,19 @@ class CartBadgeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = context.select<CartProvider, int>((c) => c.count);
-    return Badge.count(
-      count: count,
-      isLabelVisible: count > 0,
-      backgroundColor: AppColors.orange,
-      offset: const Offset(-2, 2),
-      child: GlassCircleButton(icon: Icons.shopping_bag_outlined, onTap: onTap),
+    // Only rebuilds when the number of pieces changes.
+    return BlocBuilder<CartBloc, CartState>(
+      buildWhen: (prev, next) => prev.count != next.count,
+      builder: (context, cart) => Badge.count(
+        count: cart.count,
+        isLabelVisible: cart.count > 0,
+        backgroundColor: AppColors.orange,
+        offset: const Offset(-2, 2),
+        child: GlassCircleButton(
+          icon: Icons.shopping_bag_outlined,
+          onTap: onTap,
+        ),
+      ),
     );
   }
 }
@@ -149,7 +164,7 @@ class _CartRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cart = context.read<CartProvider>();
+    final cart = context.read<CartBloc>();
     final product = item.product;
     return Glass(
       radius: 22,
@@ -190,7 +205,7 @@ class _CartRow extends StatelessWidget {
                       icon: Icons.remove_rounded,
                       tooltip: 'Decrease ${product.title}',
                       onTap: item.quantity > 1
-                          ? () => cart.decrement(product)
+                          ? () => cart.add(DecreaseQuantityEvent(product.id))
                           : null,
                     ),
                     SizedBox(
@@ -207,7 +222,7 @@ class _CartRow extends StatelessWidget {
                     _StepButton(
                       icon: Icons.add_rounded,
                       tooltip: 'Increase ${product.title}',
-                      onTap: () => cart.increment(product),
+                      onTap: () => cart.add(AddProductEvent(product)),
                     ),
                     const Spacer(),
                     Text(
@@ -224,7 +239,7 @@ class _CartRow extends StatelessWidget {
           ),
           IconButton(
             tooltip: 'Remove ${product.title}',
-            onPressed: () => cart.remove(product),
+            onPressed: () => cart.add(RemoveProductEvent(product.id)),
             icon: const Icon(Icons.close_rounded, color: Colors.white),
           ),
         ],

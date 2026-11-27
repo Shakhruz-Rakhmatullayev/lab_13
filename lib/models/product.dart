@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+
 /// A store product from https://fakestoreapi.com/products
 ///
 /// Example JSON:
@@ -12,7 +14,7 @@
 ///   "rating": { "rate": 3.9, "count": 120 }
 /// }
 /// ```
-class Product {
+class Product extends Equatable {
   const Product({
     required this.id,
     required this.title,
@@ -54,6 +56,20 @@ class Product {
       reviewCount: (rating['count'] as num?)?.toInt() ?? 0,
     );
   }
+
+  /// Two products are equal when their fields are equal (value equality),
+  /// so CartBloc can compare states without comparing object identity.
+  @override
+  List<Object?> get props => [
+    id,
+    title,
+    price,
+    description,
+    category,
+    imageUrl,
+    rating,
+    reviewCount,
+  ];
 
   /// The API has one photo per product, so the carousel shows it three times.
   List<String> get gallery => [imageUrl, imageUrl, imageUrl];

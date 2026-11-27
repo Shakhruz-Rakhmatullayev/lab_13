@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/product.dart';
 import '../services/product_service.dart';
-import '../state/cart_provider.dart';
+import '../bloc/cart/cart_bloc.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/glass.dart';
@@ -415,38 +415,41 @@ class _CartToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inCart = context.select<CartProvider, bool>(
-      (c) => c.contains(product),
-    );
-    return Pressable(
-      onTap: () => context.read<CartProvider>().toggle(product),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: inCart ? AppColors.orange : AppColors.ink,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+    // Rebuilds only when this product goes in or out of the cart.
+    return BlocSelector<CartBloc, CartState, bool>(
+      selector: (cart) => cart.contains(product.id),
+      builder: (context, inCart) => Pressable(
+        onTap: () => context.read<CartBloc>().add(
+          inCart ? RemoveProductEvent(product.id) : AddProductEvent(product),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              inCart ? Icons.check_rounded : Icons.add_shopping_cart_rounded,
-              size: 14,
-              color: Colors.white,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              inCart ? 'In cart' : 'Add to Cart',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: inCart ? AppColors.orange : AppColors.ink,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                inCart ? Icons.check_rounded : Icons.add_shopping_cart_rounded,
+                size: 14,
                 color: Colors.white,
               ),
-            ),
-          ],
+              const SizedBox(width: 4),
+              Text(
+                inCart ? 'In cart' : 'Add to Cart',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

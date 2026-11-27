@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../models/product.dart';
-import '../state/cart_provider.dart';
+import '../bloc/cart/cart_bloc.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/glass.dart';
@@ -183,15 +183,16 @@ class _AddToCartButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inCart = context.select<CartProvider, bool>(
-      (c) => c.contains(product),
-    );
-    return PrimaryButton(
-      label: inCart ? 'View Cart' : 'Add to Cart',
-      icon: inCart ? Icons.shopping_bag_rounded : Icons.add_shopping_cart,
-      onTap: inCart
-          ? onOpenCart
-          : () => context.read<CartProvider>().toggle(product),
+    // Rebuilds only when this product goes in or out of the cart.
+    return BlocSelector<CartBloc, CartState, bool>(
+      selector: (cart) => cart.contains(product.id),
+      builder: (context, inCart) => PrimaryButton(
+        label: inCart ? 'View Cart' : 'Add to Cart',
+        icon: inCart ? Icons.shopping_bag_rounded : Icons.add_shopping_cart,
+        onTap: inCart
+            ? onOpenCart
+            : () => context.read<CartBloc>().add(AddProductEvent(product)),
+      ),
     );
   }
 }

@@ -9,14 +9,19 @@ import 'profile_screen.dart';
 import 'statistic_screen.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, this.initialIndex = 0});
+
+  static const catalogTab = 3;
+
+  /// Tab shown first; the login screen opens straight on the Catalog.
+  final int initialIndex;
 
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = 0;
+  late int _index = widget.initialIndex;
 
   void _go(int i) {
     if (i != _index) setState(() => _index = i);
